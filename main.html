@@ -1,0 +1,64 @@
+﻿<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Faraday Brief</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">
+          <img class="logo-img" src="./FB_logo.jpg" alt="Faraday Brief 로고" />
+          <span class="logo-text">FARADAY <span>BRIEF</span></span>
+        </div>
+        
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnDailyBrief" aria-label="오늘의 5분 브리프">
+          <span class="pill">오디오</span>
+        
+      </div>
+    </header>
+
+    <nav class="chips" id="chips"></nav>
+
+    <main class="feed" id="feed" aria-live="polite"></main>
+
+    <footer class="tabbar">
+      <button class="tab active" data-tab="home">홈<span></span></button>
+      <button class="tab" data-tab="saved">저장목록<span></span></button>
+      <button class="tab" data-tab="me"><span>계정</span></button>
+    </footer>
+
+    <div class="modal" id="modal" aria-hidden="true">
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-header">
+          <div class="modal-title" id="modalTitle">파급효과</div>
+          <button class="icon-btn" id="modalClose" aria-label="닫기">닫기</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="modal-section">
+            <div class="h6">요약</div>
+            <div class="p" id="modalSummary"></div>
+          </div>
+
+          <div class="modal-section">
+            <div class="h6">파급효과</div>
+            <div class="p" id="modalImpacts"></div>
+          </div>
+
+          <div class="modal-section">
+            <div class="h6">출처</div>
+            <div class="sources" id="modalSources"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
