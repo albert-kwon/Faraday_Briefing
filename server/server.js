@@ -17,13 +17,17 @@ const parser = new XMLParser({ ignoreAttributes: false });
 
 // RSS feed sources grouped by country key.
 // If country is missing or unknown, we fallback to `kr`.
+//한겨례, 조선, sbs, 연합, 중앙, 동아, jtbc, mbc
 const FEEDS = {
   kr: [
     { name: "Hankyoreh", url: "https://www.hani.co.kr/rss/" },
     { name: "Chosun", url: "https://rssplus.chosun.com/site/data/rss/rss.xml" },
     { name: "SBS", url: "https://news.sbs.co.kr/news/rss.do" },
-    { name: "KBS World", url: "http://world.kbs.co.kr/rss/rss_news.htm?lang=e" },
-    { name: "YonhapNewsTV", url: "https://www.yonhapnewstv.co.kr/add/rss" }
+    { name: "YonhapNewsTV", url: "https://www.yonhapnewstv.co.kr/add/rss" },
+    { name: "JoongAng", url: "https://rss.joins.com/joins_news_list.xml" },
+    { name: "DongA", url: "https://rss.donga.com/total.xml" },
+    { name: "JTBC", url: "https://fs.jtbc.co.kr/RSS/newsflash.xml" },
+    { name: "MBC", url: "https://imnews.imbc.com/rss/news.xml" },
   ]
 };
 
