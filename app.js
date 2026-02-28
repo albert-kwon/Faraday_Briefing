@@ -163,6 +163,7 @@ const issues = [
 
 let state = {
   category: "kr",
+  activeTab: "home",
   saved: new Set(),
   feedback: {} // issueId -> { useful: boolean|null }
 };
@@ -193,13 +194,13 @@ function init() {
   // top action: placeholder (briefing UI removed)
   document.getElementById("btnDailyBrief").addEventListener("click", () => {});
 
-  // tabbar: only Briefing triggers audio
+  // tabbar
   document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
       btn.classList.add("active");
-
-      // briefing UI removed
+      state.activeTab = btn.dataset.tab;
+      renderFeed();
     });
   });
 }
@@ -220,10 +221,21 @@ function renderChips() {
 }
 
 function getFilteredIssues() {
+  if (state.activeTab === "saved") {
+    return issues.filter((i) => state.saved.has(i.id));
+  }
   return issues.filter((i) => i.country === state.category);
 }
 
 function renderFeed() {
+  // hide chips in saved tab
+  elChips.classList.toggle("hidden", state.activeTab === "saved");
+
+  if (state.activeTab === "me") {
+    renderAccountView();
+    return;
+  }
+
   const data = getFilteredIssues();
   elFeed.innerHTML = "";
   data.forEach((issue) => {
@@ -233,9 +245,98 @@ function renderFeed() {
   if (data.length === 0) {
     const empty = document.createElement("div");
     empty.className = "p";
-    empty.textContent = "이 카테고리의 이슈가 없습니다.";
+    empty.textContent =
+      state.activeTab === "saved"
+        ? "저장된 이슈가 없습니다."
+        : "이 카테고리의 이슈가 없습니다.";
     elFeed.appendChild(empty);
   }
+}
+
+function renderAccountView() {
+  elFeed.innerHTML = "";
+
+  const card = document.createElement("section");
+  card.className = "card";
+
+  const body = document.createElement("div");
+  body.className = "card-body";
+
+  const h = document.createElement("h2");
+  h.className = "h4";
+  h.textContent = "내 계정";
+
+  const p = document.createElement("p");
+  p.className = "p";
+  p.textContent = "아이디와 프로필 정보를 관리할 수 있습니다.";
+
+  const meta = document.createElement("div");
+  meta.className = "meta";
+
+  const tag1 = document.createElement("span");
+  tag1.className = "tag";
+  tag1.textContent = "기본 계정";
+  meta.appendChild(tag1);
+
+  const tag2 = document.createElement("span");
+  tag2.className = "tag";
+  tag2.textContent = "알림 수신";
+  meta.appendChild(tag2);
+
+  const form = document.createElement("div");
+  form.className = "form-grid";
+
+  form.appendChild(makeField("아이디", "fb_reader_01"));
+  form.appendChild(makeField("이메일", "reader@faraday.kr"));
+  form.appendChild(makeField("관심국가", "한국, 미국"));
+  form.appendChild(makeField("알림 설정", "매일 오전 8시"));
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+
+  const btnEdit = mkBtn("아이디 수정", "btn primary");
+  const btnSave = mkBtn("변경 저장", "btn");
+  const btnLogout = mkBtn("로그아웃", "btn bad");
+
+  btnEdit.addEventListener("click", () => {
+    alert("아이디 수정 화면은 추후 연동됩니다.");
+  });
+  btnSave.addEventListener("click", () => {
+    alert("변경 사항이 저장되었습니다.");
+  });
+  btnLogout.addEventListener("click", () => {
+    alert("로그아웃되었습니다.");
+  });
+
+  actions.appendChild(btnEdit);
+  actions.appendChild(btnSave);
+  actions.appendChild(btnLogout);
+
+  body.appendChild(h);
+  body.appendChild(p);
+  body.appendChild(meta);
+  body.appendChild(form);
+  body.appendChild(actions);
+
+  card.appendChild(body);
+  elFeed.appendChild(card);
+}
+
+function makeField(label, value) {
+  const wrap = document.createElement("div");
+  wrap.className = "form-field";
+
+  const lab = document.createElement("div");
+  lab.className = "field-label";
+  lab.textContent = label;
+
+  const val = document.createElement("div");
+  val.className = "field-value";
+  val.textContent = value;
+
+  wrap.appendChild(lab);
+  wrap.appendChild(val);
+  return wrap;
 }
 
 function renderCard(issue) {
