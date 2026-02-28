@@ -1,9 +1,18 @@
 ﻿// Faraday Brief MVP (no external libs)
-// - Mobile vertical feed
-// - Country chips only
-// - Impact modal opens when a news card is clicked
-// - Briefing bar removed (no audio UI)
+// ------------------------------------------------------------
+// What this file does:
+// 1) Render country chips
+// 2) Render issue feed per tab/category
+// 3) Handle card actions (save / feedback)
+// 4) Open/close impact modal
+//
+// Note:
+// - Data is currently local mock data (`issues`).
+// - In a later phase this can be replaced with API responses.
+// ------------------------------------------------------------
 
+// Country filter options displayed as chips.
+// `key` is an internal identifier and `label` is what users see.
 const CATEGORIES = [
   { key: "kr", label: "한국" },
   { key: "us", label: "미국" },
@@ -12,6 +21,14 @@ const CATEGORIES = [
   { key: "ru", label: "러시아" }
 ];
 
+// Mock issues for MVP UI testing.
+// Expected object shape:
+// {
+//   id, country, title, imageUrl, summary,
+//   tags[], impactScore, updatedAt,
+//   sources[],
+//   impacts: { life, jobs, realestate, economy, diplomacy }
+// }
 const issues = [
   {
     id: "issue_001",
@@ -161,17 +178,20 @@ const issues = [
   }
 ];
 
+// Application state kept in memory.
+// Refreshing page will reset these values.
 let state = {
-  category: "kr",
-  activeTab: "home",
-  saved: new Set(),
+  category: "kr", // currently selected country chip
+  activeTab: "home", // home | saved | me
+  saved: new Set(), // bookmarked issue ids
   feedback: {} // issueId -> { useful: boolean|null }
 };
 
+// Frequently used root elements.
 const elFeed = document.getElementById("feed");
 const elChips = document.getElementById("chips");
 
-// Modal
+// Modal-related elements.
 const elModal = document.getElementById("modal");
 const elModalClose = document.getElementById("modalClose");
 const elModalTitle = document.getElementById("modalTitle");
@@ -181,22 +201,27 @@ const elModalSources = document.getElementById("modalSources");
 
 init();
 
+// App bootstrap:
+// - render initial UI
+// - attach global event listeners
 function init() {
   renderChips();
   renderFeed();
 
-  // modal events
+  // Modal close actions.
   elModalClose.addEventListener("click", closeModal);
   elModal.addEventListener("click", (e) => {
+    // Close only when background overlay is clicked.
     if (e.target === elModal) closeModal();
   });
 
-  // top action: placeholder (briefing UI removed)
+  // Placeholder top button (future feature).
   document.getElementById("btnDailyBrief").addEventListener("click", () => {});
 
-  // tabbar
+  // Bottom tab interactions.
   document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => {
+      // Keep only one active tab style.
       document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
       btn.classList.add("active");
       state.activeTab = btn.dataset.tab;
@@ -205,6 +230,8 @@ function init() {
   });
 }
 
+// Draw country chips from CATEGORIES.
+// Re-render on selection change so active style stays in sync.
 function renderChips() {
   elChips.innerHTML = "";
   CATEGORIES.forEach((c) => {
@@ -220,6 +247,7 @@ function renderChips() {
   });
 }
 
+// Choose which issues to show depending on selected tab.
 function getFilteredIssues() {
   if (state.activeTab === "saved") {
     return issues.filter((i) => state.saved.has(i.id));
@@ -227,8 +255,12 @@ function getFilteredIssues() {
   return issues.filter((i) => i.country === state.category);
 }
 
+// Main screen renderer.
+// - hides chips in saved tab
+// - switches to account view in "me" tab
+// - renders cards or empty state message
 function renderFeed() {
-  // hide chips in saved tab
+  // Hide chips in saved tab.
   elChips.classList.toggle("hidden", state.activeTab === "saved");
 
   if (state.activeTab === "me") {
@@ -242,6 +274,7 @@ function renderFeed() {
     elFeed.appendChild(renderCard(issue));
   });
 
+  // Empty-state guidance.
   if (data.length === 0) {
     const empty = document.createElement("div");
     empty.className = "p";
@@ -253,6 +286,8 @@ function renderFeed() {
   }
 }
 
+// "내 계정" tab content renderer.
+// This is currently static placeholder UI.
 function renderAccountView() {
   elFeed.innerHTML = "";
 
@@ -298,6 +333,7 @@ function renderAccountView() {
   const btnSave = mkBtn("변경 저장", "btn");
   const btnLogout = mkBtn("로그아웃", "btn bad");
 
+  // Placeholder actions for MVP.
   btnEdit.addEventListener("click", () => {
     alert("아이디 수정 화면은 추후 연동됩니다.");
   });
@@ -322,6 +358,7 @@ function renderAccountView() {
   elFeed.appendChild(card);
 }
 
+// Helper: create one label/value field row used in account view.
 function makeField(label, value) {
   const wrap = document.createElement("div");
   wrap.className = "form-field";
@@ -339,6 +376,9 @@ function makeField(label, value) {
   return wrap;
 }
 
+// Render a single issue card.
+// Card click opens modal. Inner control clicks stop propagation
+// so they do not accidentally open the modal.
 function renderCard(issue) {
   const card = document.createElement("article");
   card.className = "card";
@@ -347,6 +387,7 @@ function renderCard(issue) {
   const media = document.createElement("div");
   media.className = "card-media";
   if (issue.imageUrl) {
+    // Add gradient overlay on image so text style remains consistent.
     media.style.backgroundImage = `linear-gradient(135deg, rgba(90,160,255,.25), rgba(92,242,165,.10)), url("${issue.imageUrl}")`;
     media.style.backgroundSize = "cover";
     media.style.backgroundPosition = "top center";
@@ -381,6 +422,7 @@ function renderCard(issue) {
   const actions = document.createElement("div");
   actions.className = "actions";
 
+  // Save toggle button.
   const isSaved = state.saved.has(issue.id);
   const btnSave = mkBtn("저장", "btn" + (isSaved ? " saved" : ""));
   btnSave.addEventListener("click", (e) => {
@@ -390,6 +432,7 @@ function renderCard(issue) {
     renderFeed();
   });
 
+  // Feedback toggle states.
   const feedback = state.feedback[issue.id];
   const isGood = feedback && feedback.useful === true;
   const isBad = feedback && feedback.useful === false;
@@ -414,6 +457,7 @@ function renderCard(issue) {
   actions.appendChild(btnGood);
   actions.appendChild(btnBad);
 
+  // Source links row.
   const sourcesRow = document.createElement("div");
   sourcesRow.className = "sources-row";
   issue.sources.forEach((s) => {
@@ -423,10 +467,12 @@ function renderCard(issue) {
     a.target = "_blank";
     a.rel = "noreferrer";
     a.textContent = s.name;
+    // Clicking source should open link only, not modal.
     a.addEventListener("click", (e) => e.stopPropagation());
     sourcesRow.appendChild(a);
   });
-  // build card
+
+  // Build card structure.
   body.appendChild(h);
   body.appendChild(p);
   body.appendChild(meta);
@@ -439,13 +485,14 @@ function renderCard(issue) {
   return card;
 }
 
+// Open modal and render detailed impact + sources for one issue.
 function openModal(issue) {
   elModal.classList.add("show");
   elModal.setAttribute("aria-hidden", "false");
   elModalTitle.textContent = "파급효과 · " + issue.title;
   elModalSummary.textContent = issue.summary;
 
-  // impacts list
+  // Impacts list (escaped for safe HTML insertion).
   elModalImpacts.innerHTML = `
     <ul class="list">
       <li>일상: ${escapeHtml(issue.impacts.life)}</li>
@@ -456,7 +503,7 @@ function openModal(issue) {
     </ul>
   `;
 
-  // sources
+  // Source links in modal.
   elModalSources.innerHTML = "";
   issue.sources.forEach((s) => {
     const a = document.createElement("a");
@@ -469,12 +516,13 @@ function openModal(issue) {
   });
 }
 
+// Close modal and mark as hidden for accessibility.
 function closeModal() {
   elModal.classList.remove("show");
   elModal.setAttribute("aria-hidden", "true");
 }
 
-
+// Helper: create a button element with shared style pattern.
 function mkBtn(label, cls) {
   const b = document.createElement("button");
   b.className = cls;
@@ -483,12 +531,12 @@ function mkBtn(label, cls) {
   return b;
 }
 
-
-
+// Helper used only for static mock data labels.
 function minutesAgo(min) {
   return `${min}분 전`;
 }
 
+// Escape text to prevent HTML injection when using template strings.
 function escapeHtml(str) {
   return String(str)
     .replaceAll("&", "&amp;")
