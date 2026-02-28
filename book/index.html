@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Book review</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;700&family=DM+Serif+Display&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./decoration.css" />
+  </head>
+  <body>
+    <main class="wrap">
+      <section class="hero">
+        
+        <h1>Book review</h1>
+        <p>Post books you read. Give them stars and comment.</p>
+      </section>
+
+      <section class="card">
+        <h2>Add a book</h2>
+        <form id="book-form">
+          <input name="writerId" type="text" placeholder="Your ID" required />
+          <input name="writerPassword" type="password" placeholder="Your Password" required />
+          <input name="title" type="text" placeholder="Book title" required />
+          <select name="stars" required>
+            <option value="5">5 stars</option>
+            <option value="4">4 stars</option>
+            <option value="3">3 stars</option>
+            <option value="2">2 stars</option>
+            <option value="1">1 star</option>
+          </select>
+          <textarea
+            class="full"
+            name="review"
+            placeholder="Write your commentary about this book"
+            rows="3"
+            required
+          ></textarea>
+          <button type="submit">Post</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Book list</h2>
+        <div id="feed" class="feed"></div>
+      </section>
+    </main>
+    <script src="./logic.js"></script>
+  </body>
+</html>
