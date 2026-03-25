@@ -1,4 +1,9 @@
-﻿
+﻿// Faraday Brief MVP (no external libs)
+// - Mobile vertical feed
+// - Country chips only
+// - Impact modal opens when a news card is clicked
+// - Briefing bar removed (no audio UI)
+
 const CATEGORIES = [
   { key: "kr", label: "한국" },
   { key: "us", label: "미국" },

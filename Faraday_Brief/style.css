@@ -130,15 +130,19 @@
     box-shadow: var(--shadow);
   }
 
-  .card-media{
-    height: 190px;
-    background: linear-gradient(135deg, rgba(139,74,20,.20), rgba(109,94,69,.10));
-    display:flex;
-    align-items:flex-end;
-    justify-content:flex-start;
-    padding: 14px;
-    position: relative;
-  }
+.card-media{
+  height: 190px;
+  background: linear-gradient(135deg, rgba(139,74,20,.20), rgba(109,94,69,.10));
+  display:flex;
+  align-items:flex-end;
+  justify-content:flex-start;
+  padding: 14px;
+  position: relative;
+}
+.card-media.has-image{
+  padding: 0;
+  background: #e8dece;
+}
 
   .card-body{
     padding: 14px;
